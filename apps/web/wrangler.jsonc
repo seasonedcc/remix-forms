@@ -8,7 +8,7 @@
   "preview_urls": true,
   "assets": {
     "binding": "ASSETS",
-    "run_worker_first": true
+    "run_worker_first": ["/*", "!/assets/*"]
   },
   "observability": {
     "enabled": true
