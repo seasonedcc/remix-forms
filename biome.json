@@ -9,6 +9,8 @@
     "ignoreUnknown": false,
     "ignore": [
       ".react-router",
+      ".wrangler",
+      "worker-configuration.d.ts",
       "types.d.ts",
       "tsc",
       "build",
