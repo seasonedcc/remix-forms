@@ -2,7 +2,7 @@ name: Deploy site
 
 on:
   push:
-    branches: [production]
+    branches: [production, cloudflare-workers]
   pull_request:
   workflow_dispatch:
 
