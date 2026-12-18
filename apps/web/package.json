@@ -17,7 +17,7 @@
   "dependencies": {
     "@radix-ui/react-collapsible": "^1.1.2",
     "@radix-ui/react-dropdown-menu": "^2.1.16",
-    "@react-router/node": "7.13.1",
+    "@react-router/node": "7.18.8",
     "@remix-run/form-data-parser": "^0.16.0",
     "coerce-form-data": "^3.0.0",
     "composable-functions": "^5.0.0",
@@ -30,7 +30,7 @@
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "react-hook-form": "^7.64.0",
-    "react-router": "7.13.1",
+    "react-router": "7.18.8",
     "remix-forms": "workspace:*",
     "string-ts": "^2.2.0",
     "tailwind-merge": "^3.5.0",
@@ -42,7 +42,7 @@
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.72.2",
     "@playwright/test": "1.49.1",
-    "@react-router/dev": "7.13.1",
+    "@react-router/dev": "7.18.8",
     "@tailwindcss/vite": "^4.2.2",
     "@types/lodash-es": "4.17.12",
     "@types/node": "^22.10.5",
