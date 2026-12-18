@@ -10,3 +10,6 @@ test-results/
 playwright-report/
 .netlify/
 .react-router/
+.wrangler/
+.dev.vars*
+worker-configuration.d.ts
