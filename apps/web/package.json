@@ -7,17 +7,17 @@
     "build": "react-router build",
     "dev": "react-router dev",
     "playwright:ci:install": "playwright install chromium",
-    "start": "react-router-serve ./build/server/index.js",
-    "tsc": "react-router typegen && tsc",
+    "start": "vite preview --port 3000 --strictPort",
+    "tsc": "wrangler types && react-router typegen && tsc",
     "test": "playwright test",
     "pretest:ci": "pnpm run build",
-    "test:ci": "playwright test"
+    "test:ci": "playwright test",
+    "deploy": "react-router build && wrangler deploy"
   },
   "dependencies": {
     "@radix-ui/react-collapsible": "^1.1.2",
     "@radix-ui/react-dropdown-menu": "^2.1.16",
     "@react-router/node": "7.13.1",
-    "@react-router/serve": "7.13.1",
     "@remix-run/form-data-parser": "^0.16.0",
     "coerce-form-data": "^3.0.0",
     "composable-functions": "^5.0.0",
@@ -35,11 +35,12 @@
     "string-ts": "^2.2.0",
     "tailwind-merge": "^3.5.0",
     "ts-pattern": "~5.6.0",
-    "vite": "5.4.11",
+    "vite": "^7.3.0",
     "vite-tsconfig-paths": "5.1.4",
     "zod": "^4.1.12"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "1.72.2",
     "@playwright/test": "1.49.1",
     "@react-router/dev": "7.13.1",
     "@tailwindcss/vite": "^4.2.2",
@@ -49,7 +50,8 @@
     "@types/react-dom": "18.3.6",
     "daisyui": "^5.5.19",
     "tailwindcss": "^4.2.2",
-    "typescript": "5.8.3"
+    "typescript": "5.8.3",
+    "wrangler": "4.174.0"
   },
   "engines": {
     "node": ">=20.0.0"
