@@ -17,23 +17,24 @@ jobs:
       HAS_CLOUDFLARE_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run build
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
       - name: Upload preview version
         if: github.event_name == 'pull_request' && env.HAS_CLOUDFLARE_TOKEN == 'true'
         working-directory: apps/web
-        run: npx wrangler versions upload --message "PR ${{ github.event.pull_request.number }}" --preview-alias "pr-${{ github.event.pull_request.number }}"
+        run: pnpm exec wrangler versions upload --message "PR ${{ github.event.pull_request.number }}" --preview-alias "pr-${{ github.event.pull_request.number }}"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Deploy
         if: github.event_name != 'pull_request'
         working-directory: apps/web
-        run: npx wrangler deploy
+        run: pnpm exec wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
