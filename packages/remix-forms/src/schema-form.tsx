@@ -6,6 +6,7 @@ import type {
   DefaultValues,
   FieldError,
   Path,
+  PathValue,
   UseFormReturn,
   ValidationMode,
 } from 'react-hook-form'
@@ -540,6 +541,44 @@ function resolveAutoInputType(
   return mapped
 }
 
+// Read before react-hook-form registers the control and writes its defaults.
+// An unselected single select displays its first option even without an edit.
+function hydrationEdit(control: unknown) {
+  if (control instanceof HTMLSelectElement) {
+    const options = Array.from(control.options)
+    if (control.multiple) {
+      if (
+        options.some((option) => option.selected !== option.defaultSelected)
+      ) {
+        return Array.from(control.selectedOptions, (option) => option.value)
+      }
+      return
+    }
+    const initial = options.findIndex((option) => option.defaultSelected)
+    if (control.selectedIndex !== Math.max(0, initial)) return control.value
+    return
+  }
+
+  if (control instanceof HTMLInputElement) {
+    if (control.type === 'file') return
+    if (control.type === 'checkbox') {
+      if (control.checked !== control.defaultChecked) return control.checked
+      return
+    }
+    if (control.type === 'radio') {
+      if (control.checked && !control.defaultChecked) return control.value
+      return
+    }
+  }
+  if (
+    (control instanceof HTMLInputElement ||
+      control instanceof HTMLTextAreaElement) &&
+    control.value !== control.defaultValue
+  ) {
+    return control.value
+  }
+}
+
 function uiFieldType(info: SchemaInfo): FieldType {
   if (info.type === 'enum') return 'string'
   if (info.type === 'file') return 'file'
@@ -774,6 +813,10 @@ function makeSchemaForm<Base extends Partial<ComponentMap>>(
     const { errors: formErrors, isValid } = formState
 
     const formRef = React.useRef<HTMLFormElement>(null)
+    const pendingEdits = React.useRef<Map<
+      Path<SchemaType>,
+      string | string[] | boolean
+    > | null>(new Map())
 
     const onSubmit = (event: React.BaseSyntheticEvent) => {
       const target = event.currentTarget ?? formRef.current
@@ -838,7 +881,19 @@ function makeSchemaForm<Base extends Partial<ComponentMap>>(
           Radio,
           Hidden
         >({
-          register: form.register,
+          register: (name, options) => {
+            const field = form.register(name, options)
+            return {
+              ...field,
+              ref(control) {
+                if (control && pendingEdits.current) {
+                  const edit = hydrationEdit(control)
+                  if (edit !== undefined) pendingEdits.current.set(name, edit)
+                }
+                field.ref(control)
+              },
+            }
+          },
           idPrefix,
           // biome-ignore lint/suspicious/noExplicitAny: rc is the merged components — generics ensure type safety at the consumer level
           components: rc as any,
@@ -1122,6 +1177,10 @@ function makeSchemaForm<Base extends Partial<ComponentMap>>(
     }, [navigationState, formState, mode, isValid])
 
     React.useEffect(() => {
+      const edits = pendingEdits.current
+      if (!edits) return
+      pendingEdits.current = null
+
       const newDefaults = Object.fromEntries(
         reduceElements(processedContent, [] as string[][], (prev, child) => {
           if (child.type === Field) {
@@ -1132,6 +1191,12 @@ function makeSchemaForm<Base extends Partial<ComponentMap>>(
         })
       )
       reset({ ...defaultValues, ...newDefaults })
+      // Keep the server defaults for later resets and mark early edits dirty.
+      for (const [name, value] of edits) {
+        form.setValue(name, value as PathValue<SchemaType, typeof name>, {
+          shouldDirty: true,
+        })
+      }
     }, [])
 
     React.useEffect(() => {
